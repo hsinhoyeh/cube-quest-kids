@@ -202,7 +202,10 @@
 
   function confirmColors() {
     const check = Cube.validate(state);
-    if (!check.ok) return say($("reviewWarn"), check.reason === "count" ? "err_count" : "err_impossible");
+    if (!check.ok) {
+      const fix = Cube.repair(state);
+      return say($("reviewWarn"), fix ? "err_" + fix : check.reason === "count" ? "err_count" : "err_impossible");
+    }
     say($("reviewWarn"));
     say($("modeWarn"));
     show("mode");

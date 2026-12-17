@@ -146,3 +146,20 @@ test("reading: a turned face is straightened, and a misread sticker is corrected
   assert.deepStrictEqual(Cube.neighbours("F"), { top: "U", bottom: "D", left: "L", right: "R" });
   assert.deepStrictEqual(Cube.neighbours("U"), { top: "B", bottom: "F", left: "L", right: "R" });
 });
+
+test("a really twisted corner is reported, not painted over", () => {
+  const state = scrambled(rng(53));
+  const slot = Cube.CORNERS[5];
+  const twisted = state.slice();
+  slot.forEach((i, k) => (twisted[i] = state[slot[(k + 1) % 3]]));
+  const result = Colors.read(twisted.map((c) => REAL[c]));
+  assert.strictEqual(result.state.join(""), twisted.join(""));
+  assert.deepStrictEqual(result.unsure, []);
+
+  // following the advice for the top-front-right corner makes the cube legal
+  const fix = Cube.repair(twisted);
+  const d = fix === "cw" ? 2 : 1;
+  const fixed = twisted.slice();
+  Cube.CORNERS[0].forEach((i, k) => (fixed[i] = twisted[Cube.CORNERS[0][(k + d) % 3]]));
+  assert.ok(Cube.validate(fixed).ok);
+});

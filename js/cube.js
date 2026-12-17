@@ -124,6 +124,20 @@
     return { ok: true };
   }
 
+  /* For a twisted corner or flipped edge: how to fix the one at the top front
+     (right) by hand. Returns "cw", "ccw", "flip" or null. */
+  function repair(state) {
+    const { reason } = validate(state);
+    const slot = reason === "twist" ? CORNERS[0] : reason === "flip" ? EDGES[1] : null;
+    if (!slot) return null;
+    for (let d = 1; d < slot.length; d++) {
+      const next = Array.from(state);
+      slot.forEach((i, k) => (next[i] = state[slot[(k + d) % slot.length]]));
+      if (validate(next).ok) return reason === "flip" ? "flip" : d === 2 ? "cw" : "ccw";
+    }
+    return null;
+  }
+
   // the face on each side of `face` as the camera should see it
   function neighbours(face) {
     const [, right, down] = GEO[face];
@@ -143,7 +157,7 @@
 
   const Cube = {
     FACES, GEO, STICKERS, PERM, MOVES, CORNERS, EDGES, parse, apply, inverse,
-    solved, isSolved, toPieces, validate, neighbours, scramble, faceOf, facelet,
+    solved, isSolved, toPieces, validate, repair, neighbours, scramble, faceOf, facelet,
   };
   if (typeof module !== "undefined") module.exports = Cube;
   else root.Cube = Cube;

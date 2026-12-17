@@ -181,6 +181,12 @@
       found.push({ turns, at, corners, edges, score: corners.total + edges.total + penalty });
     }
     found.sort((a, b) => a.score - b.score);
+    // Real pieces, but one twisted or flipped: that is how the cube in the hand
+    // is, so report it instead of repainting true colours.
+    const seen = found[0].at.map((p) => raw[p]);
+    if (["twist", "flip"].includes(Cube.validate(seen).reason)) {
+      return { state: seen, turned: [...FACES].filter((f, k) => found[0].turns[k]), unsure: [] };
+    }
     let best = null;
     for (const f of found.slice(0, 24)) {
       f.score += makeLegal(f.corners, f.edges);
