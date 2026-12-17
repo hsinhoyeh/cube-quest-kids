@@ -13,7 +13,10 @@
   <header>
     <button id="homeBtn" class="icon-btn" aria-label="Home">🏠</button>
     <span data-i18n="appTitle" class="brand"></span>
-    <button id="langBtn" class="icon-btn">EN</button>
+    <span class="row">
+      <button id="ageBtn" class="icon-btn"></button>
+      <button id="langBtn" class="icon-btn">EN</button>
+    </span>
   </header>
 
   <main>
@@ -21,6 +24,10 @@
       <div id="homeCube"></div>
       <h1 data-i18n="appTitle"></h1>
       <p data-i18n="tagline"></p>
+      <div class="ages" role="group">
+        <button id="ageKid" data-i18n="ageKid"></button>
+        <button id="agePro" data-i18n="agePro"></button>
+      </div>
       <button class="big primary" id="startBtn" data-i18n="startScan"></button>
       <button class="big" id="manualBtn" data-i18n="manual"></button>
       <button class="big" id="demoBtn" data-i18n="demo"></button>
@@ -87,11 +94,19 @@
       <p id="moveText" class="move"></p>
       <p id="moveSub" class="small"></p>
       <p id="playWarn" class="warn" role="alert"></p>
+      <div id="seqBox">
+        <p class="small" data-i18n="seq"></p>
+        <div id="seq" class="seq"></div>
+      </div>
       <button class="big primary" id="nextBtn" data-i18n="next"></button>
       <div class="row">
         <button id="prevBtn" data-i18n="prev"></button>
         <button id="wrongBtn" data-i18n="wrong"></button>
       </div>
+      <details id="legend" class="small">
+        <summary data-i18n="legend"></summary>
+        <p data-i18n="legendText"></p>
+      </details>
     </section>
 
     <section id="done" class="screen" hidden>

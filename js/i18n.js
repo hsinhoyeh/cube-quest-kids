@@ -34,6 +34,37 @@
       final_ccw: "最後一步：把發亮的角塊逆時針扭一下！",
       final_flip: "最後一步：請大人把發亮的邊塊翻過來！",
       fixed: "扭好了 ✅",
+      ageKid: "6–9 歲",
+      agePro: "10 歲以上",
+      "tagline@pro": "掃描方塊，照公式解開。",
+      "legend@pro": "記號怎麼看",
+      "legendText@pro": "U 上、D 下、R 右、L 左、F 前、B 後。沒有記號是順時針（正對那一面看），′ 是逆時針，2 是轉 180 度。",
+      "seq@pro": "整串公式（點任一步可以跳過去）",
+      "quickHint@pro": "兩階段解法，23 步以內",
+      "lessonHint@pro": "層先法七步驟",
+      "stage_whiteCross@pro": "底層十字",
+      "stage_firstLayer@pro": "底層角塊",
+      "stage_secondLayer@pro": "中層邊塊",
+      "stage_yellowCross@pro": "頂層十字",
+      "stage_yellowFace@pro": "頂層翻色",
+      "stage_cornerHome@pro": "頂層角塊定位",
+      "stage_edgeHome@pro": "頂層邊塊定位",
+      "about_whiteCross@pro": "在底面完成白色十字，側面顏色對齊中心。",
+      "about_firstLayer@pro": "用 R U R′ U′ 把四個白色角塊插入底層。",
+      "about_secondLayer@pro": "把四個中層邊塊從頂層左插或右插到位。",
+      "about_yellowCross@pro": "用 F R U R′ U′ F′ 翻出頂層十字。",
+      "about_yellowFace@pro": "用 Sune 公式讓頂面全黃。",
+      "about_cornerHome@pro": "用角塊三循環把頂層角塊換到正確位置。",
+      "about_edgeHome@pro": "用 U-perm 完成最後的邊塊。",
+      "trick_top@pro": "調整頂層",
+      "trick_turn@pro": "直覺步驟",
+      "trick_elevator@pro": "右手公式（角塊插入）",
+      "trick_moveRight@pro": "中層右插",
+      "trick_moveLeft@pro": "中層左插",
+      "trick_cross@pro": "十字公式",
+      "trick_fish@pro": "Sune 公式",
+      "trick_cornerSwap@pro": "角塊三循環",
+      "trick_edgeSwap@pro": "U-perm（邊塊三循環）",
       modeTitle: "想怎麼玩？",
       quick: "⚡ 快速解",
       quickHint: "跟著轉，很快就好",
@@ -138,6 +169,37 @@
       final_ccw: "Last step: twist the glowing corner anticlockwise!",
       final_flip: "Last step: ask a grown-up to flip the glowing edge!",
       fixed: "Twisted it ✅",
+      ageKid: "Ages 6–9",
+      agePro: "Ages 10+",
+      "tagline@pro": "Scan your cube and solve it with algorithms.",
+      "legend@pro": "Reading the notation",
+      "legendText@pro": "U up, D down, R right, L left, F front, B back. A letter alone is clockwise (facing that side), ′ is anticlockwise, 2 is a half turn.",
+      "seq@pro": "Whole sequence (tap a move to jump there)",
+      "quickHint@pro": "Two-phase solver, 23 moves or fewer",
+      "lessonHint@pro": "Layer by layer in seven steps",
+      "stage_whiteCross@pro": "Bottom cross",
+      "stage_firstLayer@pro": "Bottom corners",
+      "stage_secondLayer@pro": "Middle edges",
+      "stage_yellowCross@pro": "Top cross",
+      "stage_yellowFace@pro": "Orient top",
+      "stage_cornerHome@pro": "Place top corners",
+      "stage_edgeHome@pro": "Place top edges",
+      "about_whiteCross@pro": "Build the white cross on the bottom, side colours matching the centres.",
+      "about_firstLayer@pro": "Insert the four white corners with R U R′ U′.",
+      "about_secondLayer@pro": "Insert the four middle edges from the top, to the right or left.",
+      "about_yellowCross@pro": "Make the top cross with F R U R′ U′ F′.",
+      "about_yellowFace@pro": "Use Sune to turn the whole top yellow.",
+      "about_cornerHome@pro": "Cycle three corners until they are in place.",
+      "about_edgeHome@pro": "Finish the last edges with a U-perm.",
+      "trick_top@pro": "Adjust the top layer",
+      "trick_turn@pro": "Intuitive moves",
+      "trick_elevator@pro": "Right-hand trigger (corner insert)",
+      "trick_moveRight@pro": "Right insert",
+      "trick_moveLeft@pro": "Left insert",
+      "trick_cross@pro": "Cross algorithm",
+      "trick_fish@pro": "Sune",
+      "trick_cornerSwap@pro": "Corner 3-cycle",
+      "trick_edgeSwap@pro": "U-perm (edge 3-cycle)",
       modeTitle: "How do you want to play?",
       quick: "⚡ Quick solve",
       quickHint: "Follow along and finish fast",
@@ -217,22 +279,30 @@
 
   const I18N = {
     lang: "zh-tw",
+    age: "kid", // "kid" (6–9) or "pro" (10+)
     init() {
       let saved = null;
       try { saved = localStorage.getItem("cqk_lang"); } catch (e) { /* storage blocked */ }
+      try { if (localStorage.getItem("cqk_age") === "pro") this.age = "pro"; } catch (e) { /* storage blocked */ }
       this.lang = saved || ((navigator.language || "zh").toLowerCase().startsWith("zh") ? "zh-tw" : "en");
     },
     setLang(lang) {
       this.lang = lang;
       try { localStorage.setItem("cqk_lang", lang); } catch (e) { /* storage blocked */ }
     },
+    setAge(age) {
+      this.age = age;
+      try { localStorage.setItem("cqk_age", age); } catch (e) { /* storage blocked */ }
+    },
     t(key, vars = {}) {
-      const str = STRINGS[this.lang][key] ?? STRINGS.en[key] ?? key;
+      // older players get their own wording where there is one
+      const pro = this.age === "pro" ? STRINGS[this.lang][key + "@pro"] : undefined;
+      const str = pro ?? STRINGS[this.lang][key] ?? STRINGS.en[key] ?? key;
       return str.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m);
     },
     set(el, key, vars) {
       el.lang = this.lang;
-      if (this.lang === "zh-tw") el.innerHTML = root.ZH.annotate(this.t(key, vars));
+      if (this.lang === "zh-tw" && this.age === "kid") el.innerHTML = root.ZH.annotate(this.t(key, vars));
       else el.textContent = this.t(key, vars);
     },
   };

@@ -139,3 +139,16 @@ button small { display: block; font-size: 0.85rem; margin-top: 4px; }
 .photo img { width: 100%; height: 100%; display: block; }
 .photo i { position: absolute; right: 2px; bottom: 2px; width: 18px; height: 18px; border: 2px solid #111; border-radius: 50%; }
 .net .unsure { border: 3px dashed #111; font-weight: 700; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+
+header .row { gap: 6px; }
+.ages { display: flex; gap: 8px; }
+.ages [aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+/* ages 10+: notation and the whole sequence, tighter type */
+.pro .lead { font-size: 1.1rem; line-height: 1.6; }
+.pro button.big { font-size: 1.1rem; padding: 11px; }
+.pro .move { font: 700 3rem/1.2 ui-monospace, Menlo, monospace; }
+.seq { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 420px; }
+.seq button { min-width: 40px; padding: 4px 6px; border-width: 1px; border-radius: 8px; font-family: ui-monospace, Menlo, monospace; }
+.seq .done { opacity: 0.35; }
+.seq .now { background: var(--accent); color: #fff; }
