@@ -97,3 +97,20 @@ test("every Chinese character in the UI has zhuyin, and both languages have the 
   const used = Object.values(STRINGS["zh-tw"]).join("").match(/[\u4e00-\u9fff]/g);
   assert.deepStrictEqual(used.filter((c) => !ZH.CHARS[c]), []);
 });
+
+test("orient: faces photographed at the wrong angle are turned back", () => {
+  const rand = rng(31);
+  const quarter = [6, 3, 0, 7, 4, 1, 8, 5, 2];
+  let recovered = 0;
+  for (let n = 0; n < 30; n++) {
+    const real = scrambled(rand);
+    const seen = real.slice();
+    const face = Math.floor(rand() * 6);
+    quarter.forEach((from, i) => (seen[face * 9 + i] = real[face * 9 + from]));
+    const fixed = Cube.orient(seen);
+    if (fixed && fixed.state.join("") === real.join("")) recovered++;
+  }
+  assert.ok(recovered >= 28, `recovered ${recovered}/30`);
+  assert.deepStrictEqual(Cube.neighbours("F"), { top: "U", bottom: "D", left: "L", right: "R" });
+  assert.deepStrictEqual(Cube.neighbours("U"), { top: "B", bottom: "F", left: "L", right: "R" });
+});

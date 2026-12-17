@@ -34,10 +34,12 @@
         <div class="camera">
           <video id="video" playsinline muted></video>
           <div id="guide" class="guide"></div>
+          <div id="sides" class="sides"><b class="top"></b><b class="bottom"></b><b class="left"></b><b class="right"></b></div>
           <p id="cameraMsg" class="camera-msg"></p>
         </div>
         <div id="hintCube"></div>
       </div>
+      <p class="small" data-i18n="sideHint"></p>
       <p id="scanWarn" class="warn" role="alert"></p>
       <button class="big primary" id="captureBtn" data-i18n="capture"></button>
       <div class="row">
@@ -51,6 +53,8 @@
       <p class="small" data-i18n="reviewHint"></p>
       <div id="net" class="net"></div>
       <div id="palette" class="palette"></div>
+      <div id="photos" class="photos"></div>
+      <p id="reviewNote" class="small"></p>
       <p id="reviewWarn" class="warn" role="alert"></p>
       <button class="big primary" id="confirmBtn" data-i18n="confirm"></button>
       <button id="rescanBtn" data-i18n="rescan"></button>
