@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; worker-src 'self'">
+  <title>方塊大冒險 Cube Quest Kids</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/zhuyin.css">
+</head>
+<body>
+  <header>
+    <button id="homeBtn" class="icon-btn" aria-label="Home">🏠</button>
+    <span data-i18n="appTitle" class="brand"></span>
+    <button id="langBtn" class="icon-btn">EN</button>
+  </header>
+
+  <main>
+    <section id="home" class="screen">
+      <div id="homeCube"></div>
+      <h1 data-i18n="appTitle"></h1>
+      <p data-i18n="tagline"></p>
+      <button class="big primary" id="startBtn" data-i18n="startScan"></button>
+      <button class="big" id="manualBtn" data-i18n="manual"></button>
+      <button class="big" id="demoBtn" data-i18n="demo"></button>
+      <p class="small" data-i18n="privacy"></p>
+    </section>
+
+    <section id="scan" class="screen" hidden>
+      <p id="scanStep" class="small"></p>
+      <p id="scanFace" class="lead"></p>
+      <div class="scan-row">
+        <div class="camera">
+          <video id="video" playsinline muted></video>
+          <div id="guide" class="guide"></div>
+          <p id="cameraMsg" class="camera-msg"></p>
+        </div>
+        <div id="hintCube"></div>
+      </div>
+      <p id="scanWarn" class="warn" role="alert"></p>
+      <button class="big primary" id="captureBtn" data-i18n="capture"></button>
+      <div class="row">
+        <button id="retakeBtn" data-i18n="retakeLast"></button>
+        <button id="skipBtn" data-i18n="manual"></button>
+      </div>
+    </section>
+
+    <section id="review" class="screen" hidden>
+      <h2 data-i18n="reviewTitle"></h2>
+      <p class="small" data-i18n="reviewHint"></p>
+      <div id="net" class="net"></div>
+      <div id="palette" class="palette"></div>
+      <p id="reviewWarn" class="warn" role="alert"></p>
+      <button class="big primary" id="confirmBtn" data-i18n="confirm"></button>
+      <button id="rescanBtn" data-i18n="rescan"></button>
+    </section>
+
+    <section id="mode" class="screen" hidden>
+      <h2 data-i18n="modeTitle"></h2>
+      <button class="big primary" id="quickBtn">
+        <span data-i18n="quick"></span><small data-i18n="quickHint"></small>
+      </button>
+      <h3 data-i18n="lessonTitle"></h3>
+      <p class="small" data-i18n="lessonHint"></p>
+      <ol id="stages" class="stages"></ol>
+      <p id="modeWarn" class="warn" role="alert"></p>
+    </section>
+
+    <section id="intro" class="screen" hidden>
+      <p id="introNum" class="small"></p>
+      <h2 id="introName"></h2>
+      <div id="goalCube"></div>
+      <p id="introText" class="lead"></p>
+      <button class="big primary" id="goBtn" data-i18n="go"></button>
+    </section>
+
+    <section id="play" class="screen" hidden>
+      <p class="hold" data-i18n="holdIt"></p>
+      <div class="bar"><div id="barFill"></div></div>
+      <p id="progress" class="small"></p>
+      <div id="playCube"></div>
+      <p id="moveText" class="move"></p>
+      <p id="moveSub" class="small"></p>
+      <p id="playWarn" class="warn" role="alert"></p>
+      <button class="big primary" id="nextBtn" data-i18n="next"></button>
+      <div class="row">
+        <button id="prevBtn" data-i18n="prev"></button>
+        <button id="wrongBtn" data-i18n="wrong"></button>
+      </div>
+    </section>
+
+    <section id="done" class="screen" hidden>
+      <div class="party">🎉</div>
+      <h2 id="doneText"></h2>
+      <div id="doneCube"></div>
+      <button class="big primary" id="nextStageBtn" data-i18n="nextStage"></button>
+      <button class="big" id="menuBtn" data-i18n="backMenu"></button>
+    </section>
+
+    <section id="busy" class="screen" hidden>
+      <div class="spinner">🧩</div>
+      <p class="lead" data-i18n="thinking"></p>
+    </section>
+  </main>
+
+  <script src="js/cube.js"></script>
+  <script src="js/solver.js"></script>
+  <script src="js/lessons.js"></script>
+  <script src="js/colors.js"></script>
+  <script src="js/zhuyin.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/view.js"></script>
+  <script src="js/scan.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

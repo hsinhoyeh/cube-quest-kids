@@ -1,7 +1,7 @@
 # PRD: Cube Quest Kids（小朋友魔術方塊學習 app）
 
 **Date:** 2026-12-17
-**Status:** draft
+**Status:** accepted（2026-12-17，@hsinhoyeh）
 **Owner:** @hsinhoyeh
 
 ## Problem

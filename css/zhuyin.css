@@ -1,0 +1,14 @@
+.zy { display: inline-flex; align-items: center; line-height: 1; vertical-align: middle; }
+.zy-c { display: inline-block; }
+.zy-z { display: inline-flex; align-items: center; margin-left: 1px; }
+.zy-z.zy-neu { flex-direction: column; align-items: center; }
+.zy-b {
+  writing-mode: vertical-lr; text-orientation: upright;
+  font-size: 0.4em; font-weight: 700; color: #d84315;
+  line-height: 0.92; letter-spacing: -0.5px; user-select: none;
+}
+.zy-t {
+  font-size: 0.34em; font-weight: 700; color: #d84315;
+  line-height: 1; user-select: none;
+}
+.zy-neu .zy-t { margin-bottom: -1px; }
