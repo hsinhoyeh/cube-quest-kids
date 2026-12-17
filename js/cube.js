@@ -124,30 +124,6 @@
     return { ok: true };
   }
 
-  /* A face photographed at the wrong angle is the usual scanning slip. Find the
-     legal cube that needs the fewest faces turned. Returns { state, turned }, or
-     null when there is none, or more than one equally good answer. */
-  const QUARTER = [6, 3, 0, 7, 4, 1, 8, 5, 2];
-  function orient(state) {
-    if (validate(state).ok) return { state: Array.from(state), turned: [] };
-    const views = [...FACES].map((f, k) => {
-      const all = [state.slice(k * 9, k * 9 + 9)];
-      for (let t = 1; t < 4; t++) all.push(QUARTER.map((i) => all[t - 1][i]));
-      return all;
-    });
-    let best = 7, answers = new Map();
-    for (let n = 1; n < 4096; n++) {
-      const turns = views.map((v, k) => (n >> (2 * k)) & 3);
-      const count = turns.filter(Boolean).length;
-      if (count > best) continue;
-      const next = turns.flatMap((t, k) => views[k][t]);
-      if (!validate(next).ok) continue;
-      if (count < best) { best = count; answers = new Map(); }
-      answers.set(next.join(""), { state: next, turned: [...FACES].filter((f, k) => turns[k]) });
-    }
-    return answers.size === 1 ? [...answers.values()][0] : null;
-  }
-
   // the face on each side of `face` as the camera should see it
   function neighbours(face) {
     const [, right, down] = GEO[face];
@@ -167,7 +143,7 @@
 
   const Cube = {
     FACES, GEO, STICKERS, PERM, MOVES, CORNERS, EDGES, parse, apply, inverse,
-    solved, isSolved, toPieces, validate, orient, neighbours, scramble, faceOf, facelet,
+    solved, isSolved, toPieces, validate, neighbours, scramble, faceOf, facelet,
   };
   if (typeof module !== "undefined") module.exports = Cube;
   else root.Cube = Cube;
