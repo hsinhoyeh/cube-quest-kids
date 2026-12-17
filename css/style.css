@@ -131,3 +131,18 @@ button small { display: block; font-size: 0.85rem; margin-top: 4px; }
 .party { font-size: 4rem; }
 .spinner { font-size: 4rem; animation: spin 1.2s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* which way to hold: the neighbouring centres */
+.sides b { position: absolute; border: 2px solid #fff; border-radius: 6px; }
+.sides .top, .sides .bottom { left: 30%; width: 40%; height: 7%; }
+.sides .left, .sides .right { top: 30%; height: 40%; width: 7%; }
+.sides .top { top: 3%; }
+.sides .bottom { bottom: 3%; }
+.sides .left { left: 3%; }
+.sides .right { right: 3%; }
+.camera-msg:empty { display: none; }
+
+.photos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.photo { position: relative; padding: 0; overflow: hidden; width: 76px; height: 76px; }
+.photo img { width: 100%; height: 100%; display: block; }
+.photo i { position: absolute; right: 2px; bottom: 2px; width: 18px; height: 18px; border: 2px solid #111; border-radius: 50%; }

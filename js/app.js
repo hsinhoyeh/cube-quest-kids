@@ -12,6 +12,8 @@
   let screen = "home";
   let state = null; // 54 letters, null entries while colouring by hand
   let samples = []; // camera readings, per face letter
+  let photos = {}; // what the camera saw, per face letter
+  let straightened = false;
   let scanAt = 0, retakeOnly = false, warned = false;
   let brush = "D";
   let play = null; // { steps, at, start, mode, stage }
@@ -59,12 +61,12 @@
   function startScan(face) {
     retakeOnly = face !== undefined;
     scanAt = retakeOnly ? SCAN_ORDER.findIndex(([f]) => f === face) : 0;
-    if (!retakeOnly) samples = {};
+    if (!retakeOnly) { samples = {}; photos = {}; }
     warned = false;
     show("scan");
     say($("scanWarn"));
     say($("cameraMsg"), "cameraStarting");
-    scanner.start().then(() => say($("cameraMsg")), () => say($("cameraMsg"), "cameraError"));
+    scanner.start().then(() => { say($("cameraMsg")); placeSides(); }, () => say($("cameraMsg"), "cameraError"));
     clearInterval(liveTimer);
     liveTimer = setInterval(liveDots, 250);
   }
@@ -79,6 +81,18 @@
     [...Cube.FACES].forEach((f, k) => (centers[k * 9 + 4] = f));
     views.hint.paint(centers);
     views.hint.look(...HINT_VIEW[face]);
+    placeSides();
+  }
+
+  // colour bars showing which way each neighbouring centre should point
+  function placeSides() {
+    const next = Cube.neighbours(SCAN_ORDER[scanAt][0]);
+    // a mirrored preview swaps left and right on screen
+    if (scanner.mirrored) [next.left, next.right] = [next.right, next.left];
+    for (const bar of $("sides").children) {
+      const side = bar.classList[0];
+      bar.className = side + " c-" + next[side];
+    }
   }
 
   function liveDots() {
@@ -101,6 +115,7 @@
     warned = false;
     say($("scanWarn"));
     samples[face] = rgb;
+    photos[face] = scanner.snapshot();
     if (!retakeOnly && scanAt < SCAN_ORDER.length - 1) {
       scanAt++;
       return renderScan();
@@ -115,6 +130,10 @@
       const k = Cube.FACES.indexOf(face);
       rgb.forEach((v, i) => (state[k * 9 + i] = all ? all[k * 9 + i] : i === 4 ? face : Colors.guess(v)));
     }
+    // only when all six came from the camera; hand-painted faces are left alone
+    const fixed = all && !retakeOnly ? Cube.orient(state) : null;
+    straightened = !!fixed && fixed.turned.length > 0;
+    if (fixed) state = fixed.state;
     show("review");
   }
 
@@ -156,6 +175,23 @@
       b.onclick = () => { brush = c; renderReview(); };
       palette.appendChild(b);
     }
+    const strip = $("photos");
+    strip.innerHTML = "";
+    for (const f of Cube.FACES) {
+      if (!photos[f]) continue;
+      const b = document.createElement("button");
+      b.className = "photo";
+      b.setAttribute("aria-label", t("color_" + f));
+      const img = document.createElement("img");
+      img.src = photos[f];
+      img.alt = "";
+      const dot = document.createElement("i");
+      dot.className = "c-" + f;
+      b.append(img, dot);
+      b.onclick = () => startScan(f);
+      strip.appendChild(b);
+    }
+    say($("reviewNote"), straightened ? "straightened" : strip.children.length ? "photoHint" : null);
   }
 
   function confirmColors() {
@@ -319,8 +355,8 @@
     render();
   };
   $("startBtn").onclick = () => startScan();
-  $("manualBtn").onclick = () => { samples = {}; state = blankState(); show("review"); };
-  $("demoBtn").onclick = () => { samples = {}; state = Cube.apply(Cube.solved(), Cube.scramble()); show("review"); };
+  $("manualBtn").onclick = () => { samples = {}; photos = {}; straightened = false; state = blankState(); show("review"); };
+  $("demoBtn").onclick = () => { samples = {}; photos = {}; straightened = false; state = Cube.apply(Cube.solved(), Cube.scramble()); show("review"); };
   $("captureBtn").onclick = capture;
   $("retakeBtn").onclick = () => { scanAt--; warned = false; say($("scanWarn")); renderScan(); };
   $("skipBtn").onclick = () => {

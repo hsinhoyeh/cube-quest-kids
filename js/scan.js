@@ -36,6 +36,15 @@
       this.video.srcObject = null;
     }
 
+    // small picture of what was just sampled, for comparing on the review screen
+    snapshot() {
+      const edge = 150 * GRID, from = (150 - edge) / 2;
+      const small = document.createElement("canvas");
+      small.width = small.height = edge;
+      small.getContext("2d").drawImage(this.canvas, from, from, edge, edge, 0, 0, edge, edge);
+      return small.toDataURL("image/jpeg", 0.8);
+    }
+
     // nine [r,g,b] values, row by row as the camera sees them; null if not ready
     sample() {
       const { videoWidth: w, videoHeight: h } = this.video;
