@@ -124,26 +124,34 @@
     return { ok: true };
   }
 
-  /* For a twisted corner or flipped edge: how to fix the one at the top front
-     (right) by hand. Returns "cw", "ccw", "flip" or null. */
+  /* A twisted corner or flipped edge cannot be turned back. Rather than ask for
+     it to be fixed first, solve as if it were right and twist it at the end.
+     `odd` says which stickers (at) are shifted, and by how much. It works on
+     any corner or edge, whichever one was really twisted, so use the top front. */
   function repair(state) {
     const { reason } = validate(state);
-    const slot = reason === "twist" ? CORNERS[0] : reason === "flip" ? EDGES[1] : null;
-    if (!slot) return null;
-    for (let d = 1; d < slot.length; d++) {
-      const next = Array.from(state);
-      slot.forEach((i, k) => (next[i] = state[slot[(k + d) % slot.length]]));
-      if (validate(next).ok) return reason === "flip" ? "flip" : d === 2 ? "cw" : "ccw";
+    const at = reason === "twist" ? CORNERS[0] : reason === "flip" ? EDGES[1] : null;
+    if (!at) return null;
+    for (let shift = 1; shift < at.length; shift++) {
+      const odd = { at, shift };
+      if (validate(untwist(state, odd)).ok) return odd;
     }
     return null;
   }
-
-  // the face on each side of `face` as the camera should see it
-  function neighbours(face) {
-    const [, right, down] = GEO[face];
-    const toward = (v) => [...FACES].find((f) => dot(GEO[f][0], v) === 1);
-    const back = (v) => v.map((x) => -x);
-    return { top: toward(back(down)), bottom: toward(down), left: toward(back(right)), right: toward(right) };
+  // real cube -> the cube we solve, and back
+  function untwist(real, { at, shift }) {
+    const out = Array.from(real);
+    at.forEach((i, k) => (out[i] = real[at[(k + shift) % at.length]]));
+    return out;
+  }
+  function retwist(virtual, { at, shift }) {
+    const out = Array.from(virtual);
+    at.forEach((i, k) => (out[at[(k + shift) % at.length]] = virtual[i]));
+    return out;
+  }
+  // where those stickers are after some moves
+  function follow(odd, alg) {
+    return { at: parse(alg).reduce((at, m) => at.map((i) => PERM[m][i]), odd.at), shift: odd.shift };
   }
 
   function scramble(n = 25, rand = Math.random) {
@@ -157,7 +165,7 @@
 
   const Cube = {
     FACES, GEO, STICKERS, PERM, MOVES, CORNERS, EDGES, parse, apply, inverse,
-    solved, isSolved, toPieces, validate, repair, neighbours, scramble, faceOf, facelet,
+    solved, isSolved, toPieces, validate, repair, untwist, retwist, follow, scramble, faceOf, facelet,
   };
   if (typeof module !== "undefined") module.exports = Cube;
   else root.Cube = Cube;

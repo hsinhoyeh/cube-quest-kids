@@ -132,25 +132,6 @@ button small { display: block; font-size: 0.85rem; margin-top: 4px; }
 .spinner { font-size: 4rem; animation: spin 1.2s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* which way to hold: each strip is the neighbouring face, only its centre coloured */
-.sides b {
-  position: absolute;
-  display: flex;
-  justify-content: center;
-  align-items: stretch;
-  background: repeating-linear-gradient(var(--dir), #8d8a9c 0 31%, #111 31% 34.5%);
-  border: 2px solid #111;
-  border-radius: 4px;
-}
-.sides i { display: block; flex: none; border: 2px solid #fff; }
-.sides .top, .sides .bottom { --dir: to right; left: 20%; width: 60%; height: 8%; }
-.sides .left, .sides .right { --dir: to bottom; top: 20%; height: 60%; width: 8%; flex-direction: column; }
-.sides .top i, .sides .bottom i { width: 34%; }
-.sides .left i, .sides .right i { height: 34%; }
-.sides .top { top: 3%; }
-.sides .bottom { bottom: 3%; }
-.sides .left { left: 3%; }
-.sides .right { right: 3%; }
 .camera-msg:empty { display: none; }
 
 .photos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }

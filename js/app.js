@@ -17,6 +17,7 @@
   let unsure = new Set(); // stickers corrected by the reader, worth a second look
   let scanAt = 0, retakeOnly = false, warned = false;
   let brush = "D";
+  let odd = null; // a twisted corner or flipped edge still to be fixed by hand
   let play = null; // { steps, at, start, mode, stage }
 
   const scanner = new Scanner($("video"));
@@ -67,7 +68,7 @@
     show("scan");
     say($("scanWarn"));
     say($("cameraMsg"), "cameraStarting");
-    scanner.start().then(() => { say($("cameraMsg")); placeSides(); }, () => say($("cameraMsg"), "cameraError"));
+    scanner.start().then(() => say($("cameraMsg")), () => say($("cameraMsg"), "cameraError"));
     clearInterval(liveTimer);
     liveTimer = setInterval(liveDots, 250);
   }
@@ -82,17 +83,6 @@
     [...Cube.FACES].forEach((f, k) => (centers[k * 9 + 4] = f));
     views.hint.paint(centers);
     views.hint.look(...HINT_VIEW[face]);
-    placeSides();
-  }
-
-  // colour bars showing which way each neighbouring centre should point
-  function placeSides() {
-    const next = Cube.neighbours(SCAN_ORDER[scanAt][0]);
-    // a mirrored preview swaps left and right on screen
-    if (scanner.mirrored) [next.left, next.right] = [next.right, next.left];
-    for (const bar of $("sides").children) {
-      bar.firstChild.className = "c-" + next[bar.className];
-    }
   }
 
   function liveDots() {
@@ -202,12 +192,12 @@
 
   function confirmColors() {
     const check = Cube.validate(state);
-    if (!check.ok) {
-      const fix = Cube.repair(state);
-      return say($("reviewWarn"), fix ? "err_" + fix : check.reason === "count" ? "err_count" : "err_impossible");
-    }
+    odd = check.ok ? null : Cube.repair(state);
+    if (odd) state = Cube.untwist(state, odd);
+    else if (!check.ok) return say($("reviewWarn"), check.reason === "count" ? "err_count" : "err_impossible");
     say($("reviewWarn"));
-    say($("modeWarn"));
+    say($("modeWarn"), odd ? "oddNote" : null);
+    if (odd && Cube.isSolved(state)) return show("done"); // only the twist is left
     show("mode");
   }
 
@@ -237,7 +227,7 @@
   }
 
   function startStage(index) {
-    play = { mode: "lesson", stage: index, start: state.slice(), steps: Lessons.solveStage(state, index), at: 0 };
+    play = { mode: "lesson", stage: index, odd, start: state.slice(), steps: Lessons.solveStage(state, index), at: 0 };
     show("intro");
   }
 
@@ -271,7 +261,7 @@
     const from = state.slice();
     const begin = (moves) => {
       if (screen !== "busy") return;
-      play = { mode: "quick", start: from, steps: moves.map((move) => ({ move })), at: 0 };
+      play = { mode: "quick", odd, start: from, steps: moves.map((move) => ({ move })), at: 0 };
       show("play");
     };
     // no workers on file:// pages, so fall back to solving here
@@ -301,9 +291,12 @@
 
   function renderPlay() {
     const step = play.steps[play.at];
-    state = Cube.apply(play.start, play.steps.slice(0, play.at).map((s) => s.move));
+    const made = play.steps.slice(0, play.at).map((s) => s.move);
+    state = Cube.apply(play.start, made);
+    // always draw the cube as it really is, twisted piece included
+    const real = play.odd ? Cube.retwist(state, Cube.follow(play.odd, made)) : state;
     views.play.stop();
-    views.play.paint(state, step.target ? findPiece(state, step.target) : []);
+    views.play.paint(real, step.target ? findPiece(state, step.target) : []);
     views.play.lookAtMove(step.move);
     views.play.showTurn(step.move);
     say($("progress"), "progress", { n: play.at + 1, total: play.steps.length });
@@ -332,7 +325,9 @@
       play.at++;
       return renderPlay();
     }
-    state = Cube.apply(play.start, play.steps.map((s) => s.move));
+    const made = play.steps.map((s) => s.move);
+    state = Cube.apply(play.start, made);
+    if (play.odd) odd = Cube.follow(play.odd, made);
     if (play.mode === "lesson") {
       // a later level can turn out to be done already; it counts too
       Lessons.STAGES.slice(play.stage, Lessons.currentStage(state)).forEach((s) => saveStage(s.id));
@@ -349,8 +344,17 @@
 
   function renderDone() {
     const solved = Cube.isSolved(state);
-    say($("doneText"), solved ? "solved" : "stageClear");
-    views.done.paint(state);
+    const fix = solved && odd; // everything is home except the twisted piece
+    const real = odd ? Cube.retwist(state, odd) : state;
+    say($("doneText"), fix ? "final_" + (odd.at.length === 2 ? "flip" : odd.shift === 2 ? "cw" : "ccw")
+      : solved ? "solved" : "stageClear");
+    views.done.paint(real, fix ? odd.at : []);
+    if (fix) {
+      // turn the model until that piece faces the player
+      const [x, y, z] = Cube.STICKERS[odd.at[0]].pos;
+      views.done.look(y < 0 ? 32 : -30, (-Math.atan2(x, z) * 180) / Math.PI);
+    } else views.done.look(-28, -35);
+    $("fixedBtn").hidden = !fix;
     $("nextStageBtn").hidden = solved;
   }
 
@@ -394,6 +398,7 @@
   $("prevBtn").onclick = prevStep;
   $("wrongBtn").onclick = () => startScan();
   $("nextStageBtn").onclick = () => startStage(Lessons.currentStage(state));
+  $("fixedBtn").onclick = () => { odd = null; renderDone(); };
   $("menuBtn").onclick = () => show("mode");
 
   // don't leave the camera on in a background tab

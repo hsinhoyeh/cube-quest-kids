@@ -142,9 +142,6 @@ test("reading: a turned face is straightened, and a misread sticker is corrected
   seen[bad] = REAL.R.slice();
   const result = Colors.read(seen);
   assert.strictEqual(result.state.join(""), state.join(""));
-
-  assert.deepStrictEqual(Cube.neighbours("F"), { top: "U", bottom: "D", left: "L", right: "R" });
-  assert.deepStrictEqual(Cube.neighbours("U"), { top: "B", bottom: "F", left: "L", right: "R" });
 });
 
 test("a really twisted corner is reported, not painted over", () => {
@@ -156,10 +153,24 @@ test("a really twisted corner is reported, not painted over", () => {
   assert.strictEqual(result.state.join(""), twisted.join(""));
   assert.deepStrictEqual(result.unsure, []);
 
-  // following the advice for the top-front-right corner makes the cube legal
-  const fix = Cube.repair(twisted);
-  const d = fix === "cw" ? 2 : 1;
-  const fixed = twisted.slice();
-  Cube.CORNERS[0].forEach((i, k) => (fixed[i] = twisted[Cube.CORNERS[0][(k + d) % 3]]));
-  assert.ok(Cube.validate(fixed).ok);
+});
+
+test("a twisted piece: solve around it, and only that piece is left to fix", () => {
+  const rand = rng(61);
+  for (const slots of [Cube.CORNERS, Cube.EDGES]) {
+    for (let n = 0; n < 10; n++) {
+      const real = scrambled(rand);
+      const slot = slots[Math.floor(rand() * slots.length)];
+      const good = real.slice();
+      slot.forEach((i, k) => (real[i] = good[slot[(k + 1) % slot.length]]));
+      const odd = Cube.repair(real);
+      const virtual = Cube.untwist(real, odd);
+      const moves = Solver.solve(virtual);
+      // the real cube after those moves is solved except where we said
+      const after = Cube.apply(real, moves);
+      const at = Cube.follow(odd, moves);
+      assert.deepStrictEqual(after, Cube.retwist(Cube.solved(), at));
+      assert.ok(Cube.isSolved(Cube.untwist(after, at)));
+    }
+  }
 });
