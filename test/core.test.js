@@ -94,7 +94,9 @@ test("every Chinese character in the UI has zhuyin, and both languages have the 
   const STRINGS = require("../js/i18n.js");
   const ZH = require("../js/zhuyin.js");
   assert.deepStrictEqual(Object.keys(STRINGS.en).sort(), Object.keys(STRINGS["zh-tw"]).sort());
-  const used = Object.values(STRINGS["zh-tw"]).join("").match(/[\u4e00-\u9fff]/g);
+  // "@pro" strings are for ages 10+, which shows no zhuyin
+  const kid = Object.entries(STRINGS["zh-tw"]).filter(([k]) => !k.endsWith("@pro"));
+  const used = kid.map(([, v]) => v).join("").match(/[\u4e00-\u9fff]/g);
   assert.deepStrictEqual(used.filter((c) => !ZH.CHARS[c]), []);
 });
 

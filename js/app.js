@@ -49,6 +49,11 @@
   function render() {
     document.querySelectorAll("[data-i18n]").forEach((el) => say(el, el.dataset.i18n));
     $("langBtn").textContent = I18N.lang === "en" ? "中文" : "EN";
+    const pro = I18N.age === "pro";
+    document.body.classList.toggle("pro", pro);
+    $("ageBtn").textContent = pro ? "10+" : "6–9";
+    $("ageKid").setAttribute("aria-pressed", !pro);
+    $("agePro").setAttribute("aria-pressed", pro);
     ({ home: renderHome, scan: renderScan, review: renderReview, mode: renderMode, intro: renderIntro, play: renderPlay, done: renderDone }[screen] || (() => {}))();
   }
 
@@ -301,9 +306,27 @@
     views.play.showTurn(step.move);
     say($("progress"), "progress", { n: play.at + 1, total: play.steps.length });
     $("barFill").style.width = (play.at / play.steps.length) * 100 + "%";
-    say($("moveText"), "move_" + step.move);
+    const pro = I18N.age === "pro";
+    const notation = (m) => m.replace("'", "′");
+    if (pro) $("moveText").textContent = notation(step.move);
+    else say($("moveText"), "move_" + step.move);
     const sub = $("moveSub");
     sub.textContent = "";
+    if (pro) {
+      const line = document.createElement("div");
+      say(line, "move_" + step.move);
+      sub.appendChild(line);
+    }
+    $("seqBox").hidden = $("legend").hidden = !pro;
+    const seq = $("seq");
+    seq.textContent = "";
+    if (pro) play.steps.forEach((s, i) => {
+      const chip = document.createElement("button");
+      chip.textContent = notation(s.move);
+      chip.className = i < play.at ? "done" : i === play.at ? "now" : "";
+      chip.onclick = () => { play.at = i; say($("playWarn")); renderPlay(); };
+      seq.appendChild(chip);
+    });
     if (step.target) {
       const line = document.createElement("div");
       const names = step.target.map((c) => t("color_" + c));
@@ -362,11 +385,19 @@
 
   $("guide").innerHTML = "<span><i></i></span>".repeat(9);
   $("homeBtn").onclick = () => show("home");
+  const setAge = (age) => { I18N.setAge(age); redraw(); };
+  $("ageBtn").onclick = () => setAge(I18N.age === "pro" ? "kid" : "pro");
+  $("ageKid").onclick = () => setAge("kid");
+  $("agePro").onclick = () => setAge("pro");
   $("langBtn").onclick = () => {
     I18N.setLang(I18N.lang === "en" ? "zh-tw" : "en");
+    redraw();
+  };
+  // show the current screen again in the chosen language and age mode
+  function redraw() {
     for (const id of ["scanWarn", "reviewWarn", "modeWarn", "playWarn", "cameraMsg"]) say($(id));
     render();
-  };
+  }
   $("startBtn").onclick = () => startScan();
   $("manualBtn").onclick = () => { samples = {}; photos = {}; straightened = false; unsure.clear(); state = blankState(); show("review"); };
   $("demoBtn").onclick = () => { samples = {}; photos = {}; straightened = false; unsure.clear(); state = Cube.apply(Cube.solved(), Cube.scramble()); show("review"); };
