@@ -98,19 +98,51 @@ test("every Chinese character in the UI has zhuyin, and both languages have the 
   assert.deepStrictEqual(used.filter((c) => !ZH.CHARS[c]), []);
 });
 
-test("orient: faces photographed at the wrong angle are turned back", () => {
+const REAL = { U: [240, 210, 30], R: [235, 115, 20], F: [20, 150, 70], D: [225, 225, 220], L: [180, 25, 35], B: [20, 70, 170] };
+// each face photographed separately: its own exposure and colour cast
+function photograph(state, rand) {
+  const faces = [0, 1, 2, 3, 4, 5].map(() => ({
+    light: 0.75 + rand() * 0.35,
+    cast: [1 + rand() * 0.08, 0.93 + rand() * 0.1, 0.75 + rand() * 0.25],
+  }));
+  return state.map((c, i) => {
+    const { light, cast } = faces[Math.floor(i / 9)];
+    return REAL[c].map((v, ch) => Math.max(0, Math.min(255, v * light * cast[ch] + (rand() - 0.5) * 14)));
+  });
+}
+
+test("reading: uneven light across faces still gives the right cube", () => {
+  const rand = rng(41);
+  let right = 0;
+  for (let n = 0; n < 20; n++) {
+    const state = scrambled(rand);
+    if (Colors.read(photograph(state, rand)).state.join("") === state.join("")) right++;
+  }
+  assert.ok(right >= 19, `${right}/20`);
+});
+
+test("reading: a turned face is straightened, and a misread sticker is corrected", () => {
   const rand = rng(31);
   const quarter = [6, 3, 0, 7, 4, 1, 8, 5, 2];
-  let recovered = 0;
-  for (let n = 0; n < 30; n++) {
-    const real = scrambled(rand);
-    const seen = real.slice();
+  let turnedOk = 0;
+  for (let n = 0; n < 10; n++) {
+    const state = scrambled(rand);
+    const seen = photograph(state, rand);
     const face = Math.floor(rand() * 6);
-    quarter.forEach((from, i) => (seen[face * 9 + i] = real[face * 9 + from]));
-    const fixed = Cube.orient(seen);
-    if (fixed && fixed.state.join("") === real.join("")) recovered++;
+    const shot = seen.slice(face * 9, face * 9 + 9);
+    quarter.forEach((from, i) => (seen[face * 9 + i] = shot[from]));
+    if (Colors.read(seen).state.join("") === state.join("")) turnedOk++;
   }
-  assert.ok(recovered >= 28, `recovered ${recovered}/30`);
+  assert.ok(turnedOk >= 9, `${turnedOk}/10`);
+
+  // a yellow sticker that looks orange, as under a warm lamp
+  const state = scrambled(rand);
+  const seen = photograph(state, rand);
+  const bad = state.findIndex((c, i) => c === "U" && i % 9 !== 4);
+  seen[bad] = REAL.R.slice();
+  const result = Colors.read(seen);
+  assert.strictEqual(result.state.join(""), state.join(""));
+
   assert.deepStrictEqual(Cube.neighbours("F"), { top: "U", bottom: "D", left: "L", right: "R" });
   assert.deepStrictEqual(Cube.neighbours("U"), { top: "B", bottom: "F", left: "L", right: "R" });
 });

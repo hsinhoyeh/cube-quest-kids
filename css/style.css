@@ -132,10 +132,21 @@ button small { display: block; font-size: 0.85rem; margin-top: 4px; }
 .spinner { font-size: 4rem; animation: spin 1.2s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* which way to hold: the neighbouring centres */
-.sides b { position: absolute; border: 2px solid #fff; border-radius: 6px; }
-.sides .top, .sides .bottom { left: 30%; width: 40%; height: 7%; }
-.sides .left, .sides .right { top: 30%; height: 40%; width: 7%; }
+/* which way to hold: each strip is the neighbouring face, only its centre coloured */
+.sides b {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  background: repeating-linear-gradient(var(--dir), #8d8a9c 0 31%, #111 31% 34.5%);
+  border: 2px solid #111;
+  border-radius: 4px;
+}
+.sides i { display: block; flex: none; border: 2px solid #fff; }
+.sides .top, .sides .bottom { --dir: to right; left: 20%; width: 60%; height: 8%; }
+.sides .left, .sides .right { --dir: to bottom; top: 20%; height: 60%; width: 8%; flex-direction: column; }
+.sides .top i, .sides .bottom i { width: 34%; }
+.sides .left i, .sides .right i { height: 34%; }
 .sides .top { top: 3%; }
 .sides .bottom { bottom: 3%; }
 .sides .left { left: 3%; }
@@ -146,3 +157,4 @@ button small { display: block; font-size: 0.85rem; margin-top: 4px; }
 .photo { position: relative; padding: 0; overflow: hidden; width: 76px; height: 76px; }
 .photo img { width: 100%; height: 100%; display: block; }
 .photo i { position: absolute; right: 2px; bottom: 2px; width: 18px; height: 18px; border: 2px solid #111; border-radius: 50%; }
+.net .unsure { border: 3px dashed #111; font-weight: 700; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }

@@ -14,6 +14,7 @@
   let samples = []; // camera readings, per face letter
   let photos = {}; // what the camera saw, per face letter
   let straightened = false;
+  let unsure = new Set(); // stickers corrected by the reader, worth a second look
   let scanAt = 0, retakeOnly = false, warned = false;
   let brush = "D";
   let play = null; // { steps, at, start, mode, stage }
@@ -90,8 +91,7 @@
     // a mirrored preview swaps left and right on screen
     if (scanner.mirrored) [next.left, next.right] = [next.right, next.left];
     for (const bar of $("sides").children) {
-      const side = bar.classList[0];
-      bar.className = side + " c-" + next[side];
+      bar.firstChild.className = "c-" + next[bar.className];
     }
   }
 
@@ -121,19 +121,22 @@
       return renderScan();
     }
     const all = Object.keys(samples).length === 6
-      ? Colors.classify([...Cube.FACES].flatMap((f) => samples[f]))
+      ? Colors.read([...Cube.FACES].flatMap((f) => samples[f]))
       : null;
     if (!retakeOnly) {
-      state = all;
+      state = all.state;
+      unsure = new Set(all.unsure);
+      straightened = all.turned.length > 0;
     } else {
       // only replace the retaken face, so fixes made elsewhere survive
       const k = Cube.FACES.indexOf(face);
-      rgb.forEach((v, i) => (state[k * 9 + i] = all ? all[k * 9 + i] : i === 4 ? face : Colors.guess(v)));
+      rgb.forEach((v, i) => {
+        state[k * 9 + i] = all ? all.state[k * 9 + i] : i === 4 ? face : Colors.guess(v);
+        unsure.delete(k * 9 + i);
+        if (all && all.unsure.includes(k * 9 + i)) unsure.add(k * 9 + i);
+      });
+      straightened = false;
     }
-    // only when all six came from the camera; hand-painted faces are left alone
-    const fixed = all && !retakeOnly ? Cube.orient(state) : null;
-    straightened = !!fixed && fixed.turned.length > 0;
-    if (fixed) state = fixed.state;
     show("review");
   }
 
@@ -151,14 +154,16 @@
     for (let i = 0; i < 54; i++) {
       const face = Cube.faceOf(i), [x, y] = NET[face], n = i % 9;
       const cell = document.createElement("button");
-      cell.className = "cell c-" + (state[i] || "x") + (n === 4 ? " center" : "");
+      cell.className = "cell c-" + (state[i] || "x") + (n === 4 ? " center" : "") + (unsure.has(i) ? " unsure" : "");
       cell.style.gridColumn = x + (n % 3) + 1;
       cell.style.gridRow = y + Math.floor(n / 3) + 1;
       cell.setAttribute("aria-label", t("color_" + face) + " " + (n + 1));
       if (n === 4) cell.textContent = "📷";
+      else if (unsure.has(i)) cell.textContent = "?";
       cell.onclick = () => {
         if (n === 4) return startScan(face);
         state[i] = brush;
+        unsure.delete(i);
         say($("reviewWarn"));
         renderReview();
       };
@@ -191,7 +196,8 @@
       b.onclick = () => startScan(f);
       strip.appendChild(b);
     }
-    say($("reviewNote"), straightened ? "straightened" : strip.children.length ? "photoHint" : null);
+    say($("reviewNote"), unsure.size ? "unsureHint" : straightened ? "straightened" : strip.children.length ? "photoHint" : null);
+    $("copyBtn").hidden = Object.keys(samples).length !== 6;
   }
 
   function confirmColors() {
@@ -355,8 +361,8 @@
     render();
   };
   $("startBtn").onclick = () => startScan();
-  $("manualBtn").onclick = () => { samples = {}; photos = {}; straightened = false; state = blankState(); show("review"); };
-  $("demoBtn").onclick = () => { samples = {}; photos = {}; straightened = false; state = Cube.apply(Cube.solved(), Cube.scramble()); show("review"); };
+  $("manualBtn").onclick = () => { samples = {}; photos = {}; straightened = false; unsure.clear(); state = blankState(); show("review"); };
+  $("demoBtn").onclick = () => { samples = {}; photos = {}; straightened = false; unsure.clear(); state = Cube.apply(Cube.solved(), Cube.scramble()); show("review"); };
   $("captureBtn").onclick = capture;
   $("retakeBtn").onclick = () => { scanAt--; warned = false; say($("scanWarn")); renderScan(); };
   $("skipBtn").onclick = () => {
@@ -364,6 +370,16 @@
     show("review");
   };
   $("confirmBtn").onclick = confirmColors;
+  // the sampled colour numbers only (no pictures), for reporting a bad reading
+  $("copyBtn").onclick = () => {
+    const report = JSON.stringify({
+      samples: [...Cube.FACES].flatMap((f) => samples[f]),
+      shown: state.map((c) => c || "-").join(""),
+    });
+    const done = (key) => say($("reviewWarn"), key);
+    if (!navigator.clipboard) return done("copyFailed");
+    navigator.clipboard.writeText(report).then(() => done("copied"), () => done("copyFailed"));
+  };
   $("rescanBtn").onclick = () => startScan();
   $("quickBtn").onclick = quickSolve;
   $("goBtn").onclick = () => {
